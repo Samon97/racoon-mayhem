@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF8EC" />
+  <title>Müllbande – Waschbären Clicker</title>
+  <meta name="description" content="Mobiles Comic-Clicker-Spiel im Hochformat rund um Waschbären, Mülltonnen, Fundstücke und Stadt-Eroberung." />
+  <meta property="og:title" content="Müllbande – Waschbären Clicker" />
+  <meta property="og:description" content="Mobiles Comic-Clicker-Spiel im Hochformat rund um Waschbären, Mülltonnen, Fundstücke und Stadt-Eroberung." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ====================================================================
+         TOAST-BANNER (TROPHÄEN & SELTENE FUNDSTÜCKE)
+         ==================================================================== -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- ====================================================================
+         KOPFZEILE (OBEN FEST): MÜLLSTAND, RATE & ZAHNRAD-MENÜ
+         ==================================================================== -->
+    <header class="kopfzeile">
+      <div class="kopf-links">
+        <div class="muell-zeile">
+          <span class="muell-symbol" id="kopf-muell-icon" aria-hidden="true"></span>
+          <span class="muell-wert" id="muell-anzeige">0</span>
+          <span class="muell-einheit">Müll</span>
+        </div>
+        <div class="rate-zeile">
+          <span id="rate-anzeige">0 Müll / Sek.</span>
+          <span id="nacht-indikator" class="nacht-indikator versteckt" title="Nachtschicht-Maske aktiv (+35 % Klicks & Fundrate)">
+            <span id="nacht-indikator-icon" aria-hidden="true"></span>
+            <span class="nacht-indikator-text">+35 %</span>
+          </span>
+        </div>
+      </div>
+
+      <button type="button" id="btn-einstellungen" class="icon-btn" aria-label="Einstellungen öffnen">
+        <span id="zahnrad-icon" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <!-- ====================================================================
+         SPIELFLÄCHE (CA. 48 % HÖHE, NICHT SCROLLBAR)
+         ==================================================================== -->
+    <section class="spielflaeche" id="spielflaeche" aria-label="Spielfläche">
+      <!-- Stufen-spezifischer Flat-Vector-Hintergrund -->
+      <div class="buehne-hintergrund" id="buehne-hintergrund" aria-hidden="true"></div>
+
+      <!-- Dezenter Button nach Ablehnung eines Umzugs -->
+      <button type="button" id="btn-umzug-ueberlegen" class="umzug-btn versteckt">
+        <span id="umzug-icon" aria-hidden="true"></span>
+        <span>Umzug nochmal überlegen</span>
+      </button>
+
+      <!-- Aktiver Effekt-Hinweis (nur wenn Pfoten nass sind) -->
+      <div id="pfoten-aktiv-anzeige" class="pfoten-aktiv-anzeige versteckt" aria-live="polite">
+        Nasse Pfoten: 2× Klicks · <span id="pfoten-aktiv-timer">25s</span>
+      </div>
+
+      <!-- Haupt-Behälter (Mülleimer -> Mülltonne -> Container) -->
+      <div class="behaelter-buehne">
+        <div id="behaelter-zone" class="behaelter-zone" role="button" tabindex="0" aria-label="Auf Behälter tippen um Müll zu sammeln">
+          <!-- Sprechblase für das 2-Sekunden-Long-Press Easter Egg -->
+          <div id="easter-sprechblase" class="easter-sprechblase versteckt" role="status">
+            Klopf gefälligst an!
+          </div>
+
+          <!-- Animierter Behälter-Container (enthält aktuelles Inline-SVG) -->
+          <div id="behaelter-wrap" class="behaelter-wrap"></div>
+
+          <!-- Dezente Stufen-Beschriftung direkt unter dem Schatten -->
+          <div id="behaelter-label" class="behaelter-label">Kleiner Blech-Mülleimer</div>
+        </div>
+
+        <!-- Pfützen-Button für „Pfoten anfeuchten“ (erst nach Freischaltung sichtbar) -->
+        <button type="button" id="btn-pfuetze" class="pfuetze-btn versteckt" aria-label="Pfoten anfeuchten aktivieren">
+          <span class="pfuetze-icon" id="pfuetze-icon" aria-hidden="true"></span>
+          <span class="pfuetze-status" id="pfuetze-status">Bereit</span>
+        </button>
+      </div>
+
+      <!-- Animations-Ebenen (über dem Behälter, blockieren keine Tipps außer Fundstücken) -->
+      <div id="muell-flug-ebene" class="flug-ebene" aria-hidden="true"></div>
+      <div id="fundstueck-ebene" class="fundstueck-ebene"></div>
+      <div id="pop-text-ebene" class="flug-ebene" aria-hidden="true"></div>
+    </section>
+
+    <!-- ====================================================================
+         INHALTSBEREICH (UNTERER BEREICH, SCROLLBAR)
+         ==================================================================== -->
+    <main class="inhaltsbereich" id="inhaltsbereich">
+      <!-- TAB 1: AUTOMATISIERUNG -->
+      <section id="panel-automatisierung" class="tab-panel aktiv" role="tabpanel" aria-labelledby="tab-btn-automatisierung">
+        <div class="bereich-kopf">
+          <h2 class="bereich-titel">Automatisierung</h2>
+          <span class="bereich-hinweis" id="auto-zusammenfassung">Tippe, um Helfer anzulocken</span>
+        </div>
+        <div id="liste-automatisierung" class="karten-liste"></div>
+      </section>
+
+      <!-- TAB 2: UPGRADES -->
+      <section id="panel-upgrades" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-upgrades">
+        <div class="bereich-kopf">
+          <h2 class="bereich-titel">Upgrades</h2>
+          <span class="bereich-hinweis" id="upgrades-zusammenfassung">Verbesserungen &amp; Waschbär-Wissen</span>
+        </div>
+        <div id="liste-upgrades-offen" class="karten-liste"></div>
+        <div id="upgrades-erledigt-block" class="erledigt-block versteckt">
+          <h3 class="unter-titel">Erledigt</h3>
+          <div id="liste-upgrades-erledigt" class="karten-liste"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TROPHÄEN (REGAL + TROPHÄEN IN EINEM SCROLL-BEREICH) -->
+      <section id="panel-trophaeen" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-trophaeen">
+        <!-- Oben: Holzregal mit 6 seltenen Fundstücken -->
+        <div class="bereich-kopf">
+          <h2 class="bereich-titel">Regal der Fundstücke</h2>
+          <span class="bereich-hinweis" id="fundstueck-bonus-text">0 / 6 · +0 % Müll</span>
+        </div>
+        <p class="regal-erklaerung">
+          Beim manuellen Tippen fliegen selten goldglitzernde Fundstücke heraus. Tippe sie im Flug an für dauerhaft +2 % auf allen Müll.
+        </p>
+        <div id="fundstueck-regal" class="holz-regal"></div>
+
+        <!-- Direkt darunter: Gestaffelte & Geheime Trophäen -->
+        <div class="bereich-kopf abstand-oben">
+          <h2 class="bereich-titel">Trophäen</h2>
+          <span class="bereich-hinweis" id="trophaeen-zaehler">0 freigeschaltet</span>
+        </div>
+        <div id="liste-trophaeen-gestaffelt" class="karten-liste"></div>
+
+        <h3 class="unter-titel abstand-oben-klein">Geheime Trophäen</h3>
+        <div id="liste-trophaeen-geheim" class="karten-liste"></div>
+      </section>
+    </main>
+
+    <!-- ====================================================================
+         FESTE TAB-LEISTE GANZ UNTEN (3 TABS)
+         ==================================================================== -->
+    <nav class="tab-leiste" role="tablist" aria-label="Spielbereiche">
+      <button type="button" id="tab-btn-automatisierung" class="tab-btn aktiv" role="tab" aria-selected="true" data-tab="automatisierung">
+        <span class="tab-icon" id="tab-icon-auto" aria-hidden="true"></span>
+        <span class="tab-text">Automatisierung</span>
+      </button>
+      <button type="button" id="tab-btn-upgrades" class="tab-btn" role="tab" aria-selected="false" data-tab="upgrades">
+        <span class="tab-icon" id="tab-icon-upgrades" aria-hidden="true"></span>
+        <span class="tab-text">Upgrades</span>
+      </button>
+      <button type="button" id="tab-btn-trophaeen" class="tab-btn" role="tab" aria-selected="false" data-tab="trophaeen">
+        <span class="tab-icon" id="tab-icon-trophaeen" aria-hidden="true"></span>
+        <span class="tab-text">Trophäen</span>
+      </button>
+    </nav>
+
+    <!-- ====================================================================
+         MODAL 1: RETRO-ZEITUNG (BEGRÜSSUNG & STUFENAUFSTIEG)
+         ==================================================================== -->
+    <div id="modal-zeitung" class="modal-overlay versteckt" role="dialog" aria-modal="true" aria-labelledby="zeitung-schlagzeile">
+      <article class="zeitung-karte">
+        <div class="zeitung-kopf">
+          <div class="zeitung-meta" id="zeitung-ausgabe">Lokalteil · Ausgabe 1</div>
+          <div class="zeitung-blatt" id="zeitung-blatt">DER TÄGLICHE MÜLLBOTE</div>
+        </div>
+        <h2 class="zeitung-schlagzeile" id="zeitung-schlagzeile"></h2>
+        <div class="zeitung-bildrahmen" id="zeitung-bildrahmen"></div>
+        <p class="zeitung-text" id="zeitung-text"></p>
+        <button type="button" id="btn-zeitung-schliessen" class="comic-btn primaer vollbreite">
+          Weiter zum Müll
+        </button>
+      </article>
+    </div>
+
+    <!-- ====================================================================
+         MODAL 2: STORY-POPUP MIT FEUERWERK (STUFE 2 & STUFE 3)
+         ==================================================================== -->
+    <div id="modal-story" class="modal-overlay versteckt" role="dialog" aria-modal="true" aria-labelledby="story-titel">
+      <canvas id="feuerwerk-canvas" class="feuerwerk-canvas" aria-hidden="true"></canvas>
+      <div class="modal-karte story-karte">
+        <div class="story-vorschaubox" id="story-vorschaubox" aria-hidden="true"></div>
+        <h2 class="modal-titel" id="story-titel"></h2>
+        <p class="modal-text" id="story-text"></p>
+        <div id="story-optionen" class="story-optionen"></div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         MODAL 3: OFFLINE-WILLKOMMEN (AB > 60 SEKUNDEN ABWESENHEIT)
+         ==================================================================== -->
+    <div id="modal-offline" class="modal-overlay versteckt" role="dialog" aria-modal="true" aria-labelledby="offline-titel">
+      <div class="modal-karte">
+        <h2 class="modal-titel" id="offline-titel">Willkommen zurück!</h2>
+        <p class="modal-text" id="offline-text"></p>
+        <div class="offline-beute-box">
+          <span class="offline-beute-zahl" id="offline-beute-zahl">+0 Müll</span>
+          <span class="offline-beute-limit" id="offline-beute-limit">Lagerlimit: 250 Müll</span>
+        </div>
+        <button type="button" id="btn-offline-schliessen" class="comic-btn primaer vollbreite">
+          Beute einsammeln
+        </button>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         MODAL 4: EINSTELLUNGEN (ZAHNRAD-MENÜ)
+         ==================================================================== -->
+    <div id="modal-einstellungen" class="modal-overlay versteckt" role="dialog" aria-modal="true" aria-labelledby="einstellungen-titel">
+      <div class="modal-karte einstellungen-karte">
+        <div class="modal-kopf">
+          <h2 class="modal-titel" id="einstellungen-titel">Einstellungen</h2>
+          <button type="button" id="btn-einstellungen-zu" class="icon-btn klein" aria-label="Einstellungen schließen">
+            <span id="schliessen-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="einstellungen-inhalt">
+          <!-- Statistiken -->
+          <section class="einstellung-sektion">
+            <h3 class="sektion-titel">Statistiken</h3>
+            <dl class="stats-liste" id="stats-liste"></dl>
+          </section>
+
+          <!-- Audio-Schalter -->
+          <section class="einstellung-sektion">
+            <div class="einstellung-zeile">
+              <span class="sektion-titel ohne-abstand">Soundeffekte</span>
+              <button type="button" id="btn-ton-toggle" class="comic-btn sekundar kompakt">An</button>
+            </div>
+          </section>
+
+          <!-- Speicherstand sichern / laden (Base64) -->
+          <section class="einstellung-sektion">
+            <h3 class="sektion-titel">Speicherstand sichern &amp; laden</h3>
+            <label class="feld-label" for="save-export-feld">Export-Code (Base64)</label>
+            <div class="save-zeile">
+              <input type="text" id="save-export-feld" class="text-feld" readonly />
+              <button type="button" id="btn-save-kopieren" class="comic-btn sekundar kompakt">Kopieren</button>
+            </div>
+
+            <label class="feld-label abstand-oben-mini" for="save-import-feld">Speicherstand importieren</label>
+            <div class="save-zeile">
+              <input type="text" id="save-import-feld" class="text-feld" placeholder="Base64-Code einfügen..." autocomplete="off" />
+              <button type="button" id="btn-save-laden" class="comic-btn primaer kompakt">Laden</button>
+            </div>
+            <p id="save-status-meldung" class="status-meldung" aria-live="polite"></p>
+          </section>
+
+          <!-- TEST-MODUS BEREICH (nur sichtbar wenn TEST_MODUS === true) -->
+          <section id="test-modus-sektion" class="einstellung-sektion test-sektion versteckt">
+            <h3 class="sektion-titel">Test-Werkzeuge</h3>
+            <div class="test-buttons">
+              <button type="button" id="btn-test-muell" class="comic-btn warnung">
+                +5.000 Müll (Test)
+              </button>
+              <button type="button" id="btn-test-reset" class="comic-btn gefahr">
+                Spielstand zurücksetzen
+              </button>
+            </div>
+            <!-- 2-stufige Sicherheitsabfrage statt window.confirm -->
+            <div id="reset-bestaetigung" class="reset-bestaetigung versteckt">
+              <p class="reset-warnung">Wirklich den gesamten Fortschritt löschen?</p>
+              <div class="test-buttons">
+                <button type="button" id="btn-reset-abbrechen" class="comic-btn sekundar">Abbrechen</button>
+                <button type="button" id="btn-reset-ja" class="comic-btn gefahr">Ja, alles löschen</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

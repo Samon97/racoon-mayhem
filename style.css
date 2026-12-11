@@ -1,0 +1,1539 @@
+/* ============================================================================
+ * MÜLLBANDE – WASCHBÄREN CLICKER (Phase 1)
+ * Datei: style.css
+ * ============================================================================
+ * Moderner Comic- / Flat-Vector-Stil mit warmen Farben, sauberen dunklen
+ * Outlines, flachem Schattenwurf und strikter Mobile-First Hochformat-Ergonomie.
+ * ============================================================================ */
+
+:root {
+  /* Farbpalette – Warm Comic / Flat Vector */
+  --tinte: #1E1B18;
+  --tinte-weich: #574F46;
+  --tinte-stumm: #857B6F;
+
+  --hintergrund-aussen: #2B2723;
+  --papier-hell: #FFF8EC;
+  --papier-inhalt: #F6EFE1;
+  --karte-bg: #FFFFFF;
+  --karte-disabled: #ECE4D5;
+
+  --himmel-oben: #FCE9C8;
+  --himmel-unten: #F4D29B;
+  --gehweg-oben: #D8C19F;
+  --gehweg-unten: #C5AB86;
+
+  --gruen-haupt: #5FA63B;
+  --gruen-hell: #83CA54;
+  --gruen-dunkel: #3F7A23;
+
+  --amber-akzent: #E07A2F;
+  --amber-hell: #F29C4B;
+  --gold: #F0B624;
+  --gold-hell: #FFE58A;
+
+  --wasser-blau: #45A1DB;
+  --wasser-hell: #D7F0FF;
+  --rot-gefahr: #D14A3B;
+
+  /* Holzregal */
+  --holz-hell: #C58A51;
+  --holz-mittel: #A86F3B;
+  --holz-dunkel: #7A4D26;
+  --holz-innen: #5E3A1C;
+
+  /* Typografie (funktioniert 100 % offline & auf GitHub Pages) */
+  --font-display: 'Trebuchet MS', 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-body: 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-zeitung: Georgia, 'Times New Roman', serif;
+
+  /* Comic-Konturen & flache Schatten */
+  --rand: 2.5px solid var(--tinte);
+  --schatten-flach: 0 4px 0 var(--tinte);
+  --schatten-klein: 0 3px 0 var(--tinte);
+  --schatten-gedrueckt: 0 1px 0 var(--tinte);
+  --radius-karte: 16px;
+  --radius-btn: 12px;
+}
+
+/* --------------------------------------------------------------------------
+ * MOBILE-FIRST BASIS & TOUCH-SCHUTZ
+ * Verhindert Doppel-Tipp-Zoom, Pull-to-Refresh & Textmarkierung komplett
+ * -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: var(--font-body);
+  color: var(--tinte);
+  background-color: var(--hintergrund-aussen);
+  /* Dezentes Comic-Punktmuster für Desktop-Randflächen */
+  background-image: radial-gradient(rgba(255, 248, 236, 0.08) 1.5px, transparent 1.5px);
+  background-size: 16px 16px;
+}
+
+/* Texteingaben im Einstellungs-Modal sollen weiterhin markierbar bleiben */
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  background: none;
+  border: none;
+}
+
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--amber-akzent);
+  outline-offset: 2px;
+}
+
+.versteckt {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+ * APP-SHELL (100dvh HOCHFORMAT, ZENTRIERT AUF BREITEN BILDSCHIRMEN)
+ * -------------------------------------------------------------------------- */
+.app-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 460px;
+  height: 100dvh;
+  margin: 0 auto;
+  background: var(--papier-inhalt);
+  overflow: hidden;
+  box-shadow: 0 0 0 3px var(--tinte), 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 500px) {
+  .app-shell {
+    max-width: 100%;
+    box-shadow: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * KOPFZEILE (OBEN FEST)
+ * -------------------------------------------------------------------------- */
+.kopfzeile {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+  background: var(--papier-hell);
+  border-bottom: var(--rand);
+  z-index: 20;
+}
+
+.kopf-links {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.muell-zeile {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  line-height: 1.05;
+}
+
+.muell-symbol {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.muell-wert {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 6vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.muell-einheit {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--tinte-weich);
+}
+
+.rate-zeile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--tinte-weich);
+  font-variant-numeric: tabular-nums;
+}
+
+.nacht-indikator {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #364B7A;
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+.nacht-indikator svg {
+  display: block;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--karte-bg);
+  border: var(--rand);
+  box-shadow: var(--schatten-klein);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+  flex-shrink: 0;
+}
+
+.icon-btn:active {
+  transform: translateY(2px);
+  box-shadow: var(--schatten-gedrueckt);
+}
+
+.icon-btn.klein {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 10px;
+}
+
+/* --------------------------------------------------------------------------
+ * SPIELFLÄCHE (CA. 48 % HÖHE, NICHT SCROLLBAR)
+ * -------------------------------------------------------------------------- */
+.spielflaeche {
+  position: relative;
+  flex: 0 0 47%;
+  min-height: 250px;
+  max-height: 50%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: linear-gradient(180deg, var(--himmel-oben) 0%, var(--himmel-unten) 68%, var(--gehweg-oben) 68%, var(--gehweg-unten) 100%);
+  border-bottom: var(--rand);
+  transition: background 400ms ease;
+}
+
+/* Nachtmodus-Stimmung wenn Nachtschicht-Maske zwischen 21:00 und 05:00 aktiv ist */
+.spielflaeche.nacht-stimmung {
+  background: linear-gradient(180deg, #354161 0%, #525B7A 68%, #9A8D7B 68%, #7F7363 100%);
+}
+
+.spielflaeche.nacht-stimmung .behaelter-label {
+  color: var(--papier-hell);
+  text-shadow: 0 1px 0 rgba(30, 27, 24, 0.7);
+}
+
+.buehne-hintergrund {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.buehne-hintergrund svg {
+  position: absolute;
+  left: 0;
+  bottom: 31%;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Dezenter Button nach Ablehnung eines Stufen-Umzugs */
+.umzug-btn {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 14;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: var(--papier-hell);
+  border: 2px solid var(--tinte);
+  box-shadow: 0 2px 0 var(--tinte);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--tinte);
+  transition: transform 90ms ease;
+}
+
+.umzug-btn:active {
+  transform: translateY(2px);
+}
+
+/* Aktiver Nasse-Pfoten-Hinweis */
+.pfoten-aktiv-anzeige {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 14;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--wasser-hell);
+  border: 2px solid var(--tinte);
+  box-shadow: 0 2px 0 var(--tinte);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #154F75;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bühne mit Haupt-Objekt + Pfütze rechts daneben */
+.behaelter-buehne {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 14px 10px;
+}
+
+.behaelter-zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  padding: 6px 12px 2px;
+}
+
+.behaelter-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+.bin-svg {
+  display: block;
+  overflow: visible;
+  max-height: 210px;
+  width: auto;
+  filter: drop-shadow(0 2px 0 rgba(30, 27, 24, 0.08));
+}
+
+@media (max-height: 700px) {
+  .bin-svg {
+    max-height: 175px;
+  }
+}
+
+.behaelter-label {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--tinte-weich);
+  text-align: center;
+  letter-spacing: 0.01em;
+}
+
+/* --- Animationen: Squash & Stretch + Deckel-Klappen + Easter Egg --- */
+.behaelter-wrap.squash {
+  animation: behaelterSquash 190ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes behaelterSquash {
+  0%   { transform: scale(1, 1); }
+  30%  { transform: scale(1.09, 0.89); }
+  68%  { transform: scale(0.96, 1.05); }
+  100% { transform: scale(1, 1); }
+}
+
+/* Deckel-Scharnier je Stufe */
+.bin-lid {
+  transform-box: fill-box;
+  transform-origin: 12% 85%;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.bin-lid-2 {
+  transform-origin: 14% 72%;
+}
+
+.bin-lid-3 {
+  transform-origin: 8% 90%;
+}
+
+.behaelter-wrap.lid-open .bin-lid {
+  transform: translateY(-10px) rotate(-17deg);
+}
+
+/* Long-Press: Deckel hebt sich langsam an */
+.behaelter-wrap.long-press-progress .bin-lid {
+  transition: transform 1.65s linear;
+  transform: translateY(-20px) rotate(-28deg);
+}
+
+/* Easter Egg aktiv: Deckel weit offen, Waschbär lugt heraus */
+.behaelter-wrap.easter-active .bin-lid {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(-38px) rotate(-42deg);
+}
+
+.bin-raccoon-peek {
+  opacity: 0;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.behaelter-wrap.long-press-progress .bin-raccoon-peek {
+  opacity: 0.45;
+  transition: opacity 1.4s ease;
+}
+
+.behaelter-wrap.easter-active .bin-raccoon-peek {
+  opacity: 1;
+}
+
+/* Comic-Sprechblase für das Easter Egg */
+.easter-sprechblase {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  white-space: nowrap;
+  padding: 7px 14px;
+  background: #FFFFFF;
+  color: var(--tinte);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  border: var(--rand);
+  border-radius: 14px;
+  box-shadow: var(--schatten-klein);
+  animation: blasePop 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.easter-sprechblase::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  transform: translateX(-50%) rotate(45deg);
+  width: 14px;
+  height: 14px;
+  background: #FFFFFF;
+  border-right: var(--rand);
+  border-bottom: var(--rand);
+}
+
+@keyframes blasePop {
+  0%   { opacity: 0; transform: translate(-50%, 8px) scale(0.8); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* --- Pfützen-Button („Pfoten anfeuchten“) --- */
+.pfuetze-btn {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  min-height: 70px;
+  padding: 6px 4px;
+  border-radius: 16px;
+  background: #E8F6FF;
+  border: var(--rand);
+  box-shadow: var(--schatten-klein);
+  transition: transform 90ms ease, background-color 180ms ease, opacity 180ms ease;
+}
+
+.pfuetze-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: var(--schatten-gedrueckt);
+}
+
+.pfuetze-btn.aktiv {
+  background: #BEE6FF;
+  border-color: #165B8A;
+  animation: pfuetzePuls 1.2s ease-in-out infinite;
+}
+
+@keyframes pfuetzePuls {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.05); }
+}
+
+.pfuetze-btn.cooldown {
+  background: #E5DFD2;
+  opacity: 0.78;
+  cursor: not-allowed;
+}
+
+.pfuetze-icon svg {
+  display: block;
+}
+
+.pfuetze-status {
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #154F75;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pfuetze-btn.cooldown .pfuetze-status {
+  color: var(--tinte-weich);
+}
+
+/* --- Animations-Ebenen (Fliegender Müll, +X, Goldene Fundstücke) --- */
+.flug-ebene,
+.fundstueck-ebene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 16;
+}
+
+.fundstueck-ebene {
+  z-index: 18;
+}
+
+.fliegender-muell {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+  animation: muellFlug var(--dauer, 780ms) cubic-bezier(0.2, 0.75, 0.35, 1) forwards;
+}
+
+@keyframes muellFlug {
+  0% {
+    opacity: 0.95;
+    transform: translate(var(--start-x), var(--start-y)) scale(0.55) rotate(0deg);
+  }
+  38% {
+    opacity: 1;
+    transform: translate(calc(var(--start-x) + var(--dx) * 0.45), calc(var(--start-y) + var(--peak-y))) scale(1.05) rotate(calc(var(--rot) * 0.5));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--start-x) + var(--dx)), calc(var(--start-y) + var(--end-y))) scale(0.82) rotate(var(--rot));
+  }
+}
+
+/* Schwebendes +X bei Tipp */
+.pop-zahl {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #FFF8EC;
+  -webkit-text-stroke: 1.5px var(--tinte);
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 var(--tinte);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  animation: zahlSchweben 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.pop-zahl.nass {
+  color: #8CE0FF;
+  font-size: 1.4rem;
+}
+
+@keyframes zahlSchweben {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.75);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -95%) scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -185%) scale(0.95);
+  }
+}
+
+/* Goldglitzerndes, langsamer fliegendes Fundstück (anklickbar im Flug!) */
+.flug-fundstueck {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 68px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 232, 133, 0.95) 0%, rgba(242, 189, 43, 0.55) 58%, rgba(242, 189, 43, 0) 76%);
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  will-change: transform, opacity;
+  animation: fundFlug 3600ms cubic-bezier(0.25, 0.65, 0.35, 1) forwards;
+}
+
+.flug-fundstueck::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 2.5px dashed #E6A00E;
+  animation: fundRingDrehen 2.4s linear infinite;
+}
+
+.flug-fundstueck svg {
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 3px 0 rgba(30, 27, 24, 0.45));
+}
+
+.flug-fundstueck.gefangen {
+  pointer-events: none;
+  animation: fundGefangen 320ms ease-out forwards !important;
+}
+
+@keyframes fundFlug {
+  0% {
+    opacity: 0;
+    transform: translate(var(--start-x), var(--start-y)) scale(0.5) rotate(-14deg);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(calc(var(--start-x) + var(--dx) * 0.16), calc(var(--start-y) + var(--peak-y) * 0.72)) scale(1.12) rotate(6deg);
+  }
+  52% {
+    opacity: 1;
+    transform: translate(calc(var(--start-x) + var(--dx) * 0.54), calc(var(--start-y) + var(--peak-y))) scale(1.06) rotate(-8deg);
+  }
+  85% {
+    opacity: 1;
+    transform: translate(calc(var(--start-x) + var(--dx) * 0.88), calc(var(--start-y) + var(--end-y) * 0.75)) scale(1) rotate(10deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--start-x) + var(--dx)), calc(var(--start-y) + var(--end-y))) scale(0.75) rotate(18deg);
+  }
+}
+
+@keyframes fundRingDrehen {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes fundGefangen {
+  0%   { opacity: 1; transform: scale(1.25); }
+  100% { opacity: 0; transform: scale(1.75); }
+}
+
+/* --------------------------------------------------------------------------
+ * INHALTSBEREICH (UNTERER BEREICH, SCROLLBAR)
+ * -------------------------------------------------------------------------- */
+.inhaltsbereich {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding: 14px 14px 20px;
+  background: var(--papier-inhalt);
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.aktiv {
+  display: block;
+}
+
+.bereich-kopf {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.bereich-titel {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--tinte);
+}
+
+.bereich-hinweis {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--tinte-weich);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.unter-titel {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--tinte-weich);
+  margin: 14px 0 8px;
+}
+
+.abstand-oben {
+  margin-top: 20px;
+}
+
+.abstand-oben-klein {
+  margin-top: 16px;
+}
+
+.abstand-oben-mini {
+  margin-top: 10px;
+}
+
+.karten-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.leer-hinweis {
+  padding: 20px 16px;
+  text-align: center;
+  background: var(--papier-hell);
+  border: 2px dashed #C7B9A1;
+  border-radius: var(--radius-karte);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--tinte-weich);
+}
+
+/* --------------------------------------------------------------------------
+ * AUTOMATISIERUNGS- & UPGRADE-KARTEN (COMIC-STIL)
+ * -------------------------------------------------------------------------- */
+.kauf-karte {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 12px;
+  text-align: left;
+  background: var(--karte-bg);
+  border: var(--rand);
+  border-radius: var(--radius-karte);
+  box-shadow: var(--schatten-klein);
+  transition: transform 90ms ease, box-shadow 90ms ease, opacity 160ms ease, background-color 160ms ease;
+}
+
+.kauf-karte:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: var(--schatten-gedrueckt);
+}
+
+.kauf-karte.nicht-leistbar {
+  background: var(--karte-disabled);
+  opacity: 0.62;
+  cursor: not-allowed;
+  box-shadow: 0 2px 0 rgba(30, 27, 24, 0.45);
+}
+
+.kauf-karte.erledigt {
+  background: #EEF6E7;
+  border-color: #46782B;
+  box-shadow: none;
+  cursor: default;
+  opacity: 0.9;
+}
+
+.karte-icon-box {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--papier-hell);
+  border: 2px solid var(--tinte);
+  border-radius: 12px;
+}
+
+.karte-icon-box svg {
+  display: block;
+}
+
+/* Kleine Anzahl-Badge auf der Automatisierungs-Leiste */
+.anzahl-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--amber-akzent);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  border: 2px solid var(--tinte);
+  border-radius: 8px;
+}
+
+.karte-mitte {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.karte-name {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--tinte);
+  line-height: 1.2;
+}
+
+.karte-beschreibung {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  line-height: 1.32;
+  color: var(--tinte-weich);
+}
+
+.karte-effekt {
+  margin-top: 3px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--gruen-dunkel);
+  font-variant-numeric: tabular-nums;
+}
+
+.karte-rechts {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: right;
+  padding-left: 4px;
+}
+
+.preis-zahl {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--tinte);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.preis-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--tinte-weich);
+}
+
+.erledigt-marke {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--gruen-dunkel);
+}
+
+/* --------------------------------------------------------------------------
+ * TAB 3 (OBEN): HOLZREGAL FÜR 6 SELTENE FUNDSTÜCKE
+ * -------------------------------------------------------------------------- */
+.regal-erklaerung {
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--tinte-weich);
+}
+
+.holz-regal {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 8px;
+  padding: 12px 10px 14px;
+  background: var(--holz-innen);
+  border: var(--rand);
+  border-radius: 16px;
+  box-shadow: var(--schatten-flach);
+}
+
+.regal-fach {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 92px;
+  padding: 8px 6px 10px;
+  background: #4B2E15;
+  border: 2px solid #2E1B0C;
+  border-bottom: 9px solid var(--holz-hell);
+  border-radius: 8px;
+  box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.28);
+  text-align: center;
+}
+
+.regal-fach.gesammelt {
+  background: #6D4623;
+  border-bottom-color: #D99B5E;
+}
+
+.regal-item-icon {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.regal-fach.ungesammelt .regal-item-icon svg {
+  filter: brightness(0) opacity(0.55);
+}
+
+.regal-fragezeichen {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #E5D4BA;
+  text-shadow: 0 2px 0 #1E1B18;
+}
+
+.regal-item-name {
+  margin-top: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #FCEFD7;
+}
+
+.regal-fach.ungesammelt .regal-item-name {
+  color: #B89D7D;
+}
+
+/* --------------------------------------------------------------------------
+ * TAB 3 (UNTEN): TROPHÄEN-KARTEN & FORTSCHRITTSBALKEN
+ * -------------------------------------------------------------------------- */
+.trophaee-karte {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  background: var(--karte-bg);
+  border: var(--rand);
+  border-radius: var(--radius-karte);
+  box-shadow: var(--schatten-klein);
+}
+
+.trophaee-karte.geheim-gesperrt {
+  background: #EDE6D8;
+  box-shadow: none;
+  border-style: dashed;
+}
+
+.trophaee-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--papier-hell);
+  border: 2px solid var(--tinte);
+  border-radius: 12px;
+}
+
+.trophaee-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.trophaee-kopf {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trophaee-rang {
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.fortschritt-spur {
+  width: 100%;
+  height: 10px;
+  margin-top: 6px;
+  background: #E7DEC9;
+  border: 2px solid var(--tinte);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.fortschritt-fuellung {
+  height: 100%;
+  background: var(--gruen-haupt);
+  transition: width 220ms ease;
+}
+
+.fortschritt-text {
+  margin-top: 3px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--tinte-weich);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+ * FESTE TAB-LEISTE GANZ UNTEN
+ * -------------------------------------------------------------------------- */
+.tab-leiste {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--papier-hell);
+  border-top: var(--rand);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  z-index: 20;
+}
+
+.tab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 58px;
+  padding: 6px 4px;
+  color: var(--tinte-weich);
+  border-right: 1.5px solid rgba(30, 27, 24, 0.14);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.tab-btn:last-child {
+  border-right: none;
+}
+
+.tab-btn.aktiv {
+  background: #FFE5BE;
+  color: var(--tinte);
+  box-shadow: inset 0 4px 0 var(--amber-akzent);
+}
+
+.tab-icon svg {
+  display: block;
+}
+
+.tab-text {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+ * TOAST-BANNER OBEN
+ * -------------------------------------------------------------------------- */
+.toast-container {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  right: 12px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #FFF9E6;
+  border: var(--rand);
+  border-radius: 14px;
+  box-shadow: var(--schatten-flach);
+  animation: toastRein 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toast.raus {
+  animation: toastRaus 240ms ease forwards;
+}
+
+.toast-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toast-titel {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--tinte);
+}
+
+.toast-sub {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--tinte-weich);
+}
+
+@keyframes toastRein {
+  from { opacity: 0; transform: translateY(-16px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toastRaus {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-12px); }
+}
+
+/* --------------------------------------------------------------------------
+ * MODALS: ALLGEMEIN, ZEITUNG, STORY + FEUERWERK, EINSTELLUNGEN
+ * -------------------------------------------------------------------------- */
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(24, 21, 18, 0.68);
+  animation: modalFade 180ms ease;
+}
+
+@keyframes modalFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.modal-karte {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 390px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  padding: 18px;
+  background: var(--papier-hell);
+  border: 3px solid var(--tinte);
+  border-radius: 20px;
+  box-shadow: 0 6px 0 var(--tinte);
+}
+
+.modal-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.modal-titel {
+  font-family: var(--font-display);
+  font-size: 1.24rem;
+  font-weight: 900;
+  color: var(--tinte);
+  text-wrap: balance;
+}
+
+.modal-text {
+  margin-top: 8px;
+  font-size: 0.92rem;
+  line-height: 1.48;
+  color: var(--tinte-weich);
+}
+
+/* Comic-Buttons */
+.comic-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: var(--rand);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--schatten-klein);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.comic-btn:active {
+  transform: translateY(2px);
+  box-shadow: var(--schatten-gedrueckt);
+}
+
+.comic-btn.primaer {
+  background: var(--gruen-haupt);
+  color: #FFFFFF;
+}
+
+.comic-btn.sekundar {
+  background: var(--karte-bg);
+  color: var(--tinte);
+}
+
+.comic-btn.warnung {
+  background: var(--gold);
+  color: var(--tinte);
+}
+
+.comic-btn.gefahr {
+  background: var(--rot-gefahr);
+  color: #FFFFFF;
+}
+
+.comic-btn.vollbreite {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.comic-btn.kompakt {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+/* --- Retro-Lokalblatt (Zeitung) --- */
+.zeitung-karte {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 390px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: 16px 18px 18px;
+  background: #F2E7CF;
+  color: #241F1A;
+  border: 3px solid #241F1A;
+  border-radius: 6px;
+  box-shadow: 0 7px 0 #241F1A;
+}
+
+.zeitung-kopf {
+  text-align: center;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 3px double #241F1A;
+}
+
+.zeitung-meta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #5C5245;
+}
+
+.zeitung-blatt {
+  margin-top: 2px;
+  font-family: var(--font-zeitung);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.zeitung-schlagzeile {
+  font-family: var(--font-zeitung);
+  font-size: 1.38rem;
+  font-weight: 700;
+  line-height: 1.18;
+  text-align: center;
+  text-wrap: balance;
+  margin-bottom: 12px;
+}
+
+.zeitung-bildrahmen {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 12px;
+  background: #DFD2B6;
+  border: 2.5px solid #241F1A;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zeitung-bildrahmen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.zeitung-text {
+  font-family: var(--font-zeitung);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #2E2720;
+  text-align: left;
+}
+
+/* --- Story-Popup & Feuerwerk-Canvas --- */
+.feuerwerk-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.story-karte {
+  text-align: center;
+}
+
+.story-vorschaubox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 124px;
+  margin-bottom: 6px;
+}
+
+.story-vorschaubox svg {
+  max-height: 120px;
+  width: auto;
+}
+
+.story-optionen {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+/* --- Offline-Willkommen --- */
+.offline-beute-box {
+  margin-top: 12px;
+  padding: 12px;
+  text-align: center;
+  background: #FFFFFF;
+  border: var(--rand);
+  border-radius: 14px;
+}
+
+.offline-beute-zahl {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--gruen-dunkel);
+  font-variant-numeric: tabular-nums;
+}
+
+.offline-beute-limit {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--tinte-weich);
+}
+
+/* --- Einstellungen Modal --- */
+.einstellungen-inhalt {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.einstellung-sektion {
+  padding-top: 12px;
+  border-top: 2px solid rgba(30, 27, 24, 0.12);
+}
+
+.einstellung-sektion:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.sektion-titel {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.sektion-titel.ohne-abstand {
+  margin-bottom: 0;
+}
+
+.einstellung-zeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stats-liste {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  font-size: 0.85rem;
+}
+
+.stats-liste dt {
+  color: var(--tinte-weich);
+  font-weight: 600;
+}
+
+.stats-liste dd {
+  text-align: right;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.feld-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--tinte-weich);
+  margin-bottom: 4px;
+}
+
+.save-zeile {
+  display: flex;
+  gap: 8px;
+}
+
+.text-feld {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  background: #FFFFFF;
+  border: 2px solid var(--tinte);
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--tinte);
+}
+
+.status-meldung {
+  min-height: 18px;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gruen-dunkel);
+}
+
+.status-meldung.fehler {
+  color: var(--rot-gefahr);
+}
+
+.test-sektion {
+  background: #FFF2D6;
+  margin: 0 -10px -6px;
+  padding: 12px 10px;
+  border-radius: 14px;
+  border: 2px dashed var(--amber-akzent);
+}
+
+.test-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.test-buttons .comic-btn {
+  flex: 1 1 130px;
+  font-size: 0.82rem;
+}
+
+.reset-bestaetigung {
+  margin-top: 10px;
+  padding: 10px;
+  background: #FFFFFF;
+  border: 2px solid var(--rot-gefahr);
+  border-radius: 12px;
+}
+
+.reset-warnung {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--rot-gefahr);
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+/* Reduzierte Bewegung berücksichtigen */
+@media (prefers-reduced-motion: reduce) {
+  .behaelter-wrap.squash,
+  .pfuetze-btn.aktiv,
+  .flug-fundstueck::before {
+    animation: none;
+  }
+}
